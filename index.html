@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+body {
+    font-family: 'Quicksand', sans-serif;
+    background-color: #FFFDF7;
+}
+
+.bg-pattern {
+    background-image: radial-gradient(#FFD93D 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+}
+
+.tab-btn.active {
+    background-color: #FF7043;
+    color: white;
+    box-shadow: 0 10px 15px -3px rgba(255, 112, 67, 0.3);
+}
+
+.tab-btn:not(.active) {
+    background-color: #FFF;
+    color: #555;
+}
+
+.tab-btn:not(.active):hover {
+    background-color: #FFF3E0;
+}
+
+@media print {
+    body {
+        background: #fff !important;
+    }
+    .print\:hidden {
+        display: none !important;
+    }
+    #printArea {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+}
+    </style>
+</head>
+<body class="text-slate-800 bg-pattern min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b-4 border-amber-300 sticky top-0 z-50 px-4 md:px-8 py-3 shadow-sm print:hidden">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-gradient-to-tr from-amber-400 to-orange-400 rounded-2xl flex items-center justify-center text-2xl shadow-md transform -rotate-3">
+                    🥕
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-amber-950 tracking-tight flex items-center gap-2">
+                        FOOD KID 
+                    </h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 bg-amber-50 p-2 rounded-2xl border border-amber-200">
+                <div class="flex items-center gap-2 px-3 py-1 bg-white rounded-xl text-xs font-bold text-slate-700 shadow-xs">
+                    <i data-lucide="flame" class="w-4 h-4 text-orange-500"></i>
+                    <span>Năng lượng chuẩn: <strong class="text-orange-600">1300 Kcal/ngày</strong></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 md:px-8 mt-6 print:hidden">
+        <div class="flex flex-wrap gap-2 md:gap-3 border-b border-amber-200/60 pb-3">
+            <button id="btn-daily-planner" class="tab-btn active px-4 py-2.5 rounded-2xl font-bold text-xs md:text-sm flex items-center gap-2 cursor-pointer">
+                <i data-lucide="utensils" class="w-4 h-4"></i> Lập Thực Đơn & In Phiếu
+            </button>
+            <button id="btn-ingredient-prices" class="tab-btn px-4 py-2.5 rounded-2xl font-bold text-xs md:text-sm flex items-center gap-2 cursor-pointer">
+                <i data-lucide="badge-dollar-sign" class="w-4 h-4"></i> Đơn Giá
+            </button>
+            <button id="btn-nutrition-check" class="tab-btn px-4 py-2.5 rounded-2xl font-bold text-xs md:text-sm flex items-center gap-2 cursor-pointer">
+                <i data-lucide="activity" class="w-4 h-4"></i> Dinh Dưỡng
+            </button>
+            <button id="btn-inventory" class="tab-btn px-4 py-2.5 rounded-2xl font-bold text-xs md:text-sm flex items-center gap-2 cursor-pointer">
+                <i data-lucide="database" class="w-4 h-4"></i> Danh Sách Các Món Ăn
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 md:px-8 py-6">
+        <div id="tab-daily-planner" class="tab-content space-y-6">
+            
+            <div class="bg-white p-4 md:p-6 rounded-3xl border-2 border-slate-100 shadow-sm space-y-6 print:hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gradient-to-r from-amber-50 to-orange-50 p-4 rounded-2xl border border-amber-200">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Chọn Ngày Trong Tuần</label>
+                        <select id="dailyDaySelect" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-bold text-sm text-slate-700 outline-none">
+                            <option value="Thứ Hai">Thứ Hai</option>
+                            <option value="Thứ Ba">Thứ Ba</option>
+                            <option value="Thứ Tư">Thứ Tư</option>
+                            <option value="Thứ Năm">Thứ Năm</option>
+                            <option value="Thứ Sáu">Thứ Sáu</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Số Trẻ</label>
+                        <input type="number" id="dailyKidsCount" value="0" min="1" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-bold text-sm text-slate-700 outline-none">
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <button id="calculateDailyBtn" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 px-3 rounded-xl shadow-sm flex items-center justify-center gap-2 transition text-xs md:text-sm cursor-pointer">
+                            <i data-lucide="calculator" class="w-4 h-4"></i> Tính Toán 
+                        </button>
+                        <button id="printReportBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 transition text-xs md:text-sm cursor-pointer">
+                            <i data-lucide="printer" class="w-4 h-4"></i> In Phiếu Cho Bếp
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-orange-50/60 p-4 rounded-3xl border-2 border-orange-100 space-y-3">
+                        <h3 class="font-bold text-orange-950 text-sm flex items-center gap-2">
+                            <span></span> BỮA SÁNG
+                        </h3>
+                        <select id="selectBreakfast" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs text-slate-700"></select>
+                    </div>
+
+                    <div class="bg-amber-50/60 p-4 rounded-3xl border-2 border-amber-100 space-y-3">
+                        <h3 class="font-bold text-amber-950 text-sm flex items-center gap-2">
+                            <span></span> BỮA TRƯA
+                        </h3>
+                        <div class="space-y-2">
+                            <select id="selectLunchMain" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs text-slate-700"></select>
+                            <select id="selectLunchSoup" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs text-slate-700"></select>
+                        </div>
+                    </div>
+
+                    <div class="bg-sky-50/60 p-4 rounded-3xl border-2 border-sky-100 space-y-3">
+                        <h3 class="font-bold text-sky-950 text-sm flex items-center gap-2">
+                            <span></span> BỮA CHIỀU
+                        </h3>
+                        <select id="selectSnack" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs text-slate-700"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="printArea" class="bg-white p-6 rounded-3xl border-2 border-slate-100 shadow-sm space-y-6">
+                <div class="text-center space-y-1 pb-4 border-b border-slate-200">
+                    <h2 class="text-xl font-bold uppercase text-slate-800">Phiếu Món Ăn Cho Nhà Bếp</h2>
+                    <p class="text-xs font-semibold text-slate-500">
+                        Áp dụng ngày: <strong id="printDayName" class="text-orange-600">Thứ Hai</strong> | 
+                        Sĩ số: <strong id="printKidsCount" class="text-orange-600">320</strong> trẻ
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-2xl text-xs font-semibold">
+                    <div><strong>Bữa sáng:</strong> <span id="summaryBreakfast">Phở gà</span></div>
+                    <div><strong>Bữa trưa:</strong> <span id="summaryLunch">Cơm + Thịt kho + Canh bí</span></div>
+                    <div><strong>Bữa chiều:</strong> <span id="summarySnack">Sữa tươi</span></div>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-4 h-4 text-orange-500"></i>
+                        Danh Mục Nguyên Liệu & Tổng Tiền Thanh Toán:
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse border border-slate-200 min-w-[600px]">
+                            <thead>
+                                <tr class="bg-amber-100/70 text-slate-800 text-xs font-bold uppercase">
+                                    <th class="py-2.5 px-3 border border-slate-200">STT</th>
+                                    <th class="py-2.5 px-3 border border-slate-200">Nguyên Liệu</th>
+                                    <th class="py-2.5 px-3 border border-slate-200 text-right">Định Lượng / 1 Trẻ</th>
+                                    <th class="py-2.5 px-3 border border-slate-200 text-right">Tổng Khối Lượng Cần Mua</th>
+                                    <th class="py-2.5 px-3 border border-slate-200 text-right">Đơn Giá Chuẩn (đ)</th>
+                                    <th class="py-2.5 px-3 border border-slate-200 text-right">Thành Tiền (đ)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kitchenIngredientsBody" class="text-xs font-medium divide-y divide-slate-200"></tbody>
+                            <tfoot>
+                                <tr class="bg-amber-50 font-bold text-xs text-slate-800">
+                                    <td colspan="5" class="py-3 px-3 border border-slate-200 text-right uppercase">Tổng Chi Phí Thực Phẩm Trong Ngày:</td>
+                                    <td class="py-3 px-3 border border-slate-200 text-right text-emerald-700 text-sm" id="kitchenTotalCost">0 đ</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="hidden print:grid grid-cols-2 text-center text-xs font-semibold pt-8">
+                    <div>
+                        <p>Người Lập Thực Đơn</p>
+                        <p class="italic text-slate-400 mt-12">(Ký & ghi rõ họ tên)</p>
+                    </div>
+                    <div>
+                        <p>Đại Diện Bếp Trưởng Nhận Hàng</p>
+                        <p class="italic text-slate-400 mt-12">(Ký & ghi rõ họ tên)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: QUẢN LÝ ĐƠN GIÁ THỰC PHẨM -->
+        <div id="tab-ingredient-prices" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-3xl border-2 border-slate-100 shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Bảng Đơn Giá Nguyên Liệu</h3>
+                    </div>
+                    <div class="relative w-full md:w-64">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" id="priceSearchInput" placeholder="Tìm tên nguyên liệu..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-400 uppercase bg-slate-50">
+                                <th class="py-3 px-3">Tên Nguyên Liệu</th>
+                                <th class="py-3 px-3">Đơn Vị </th>
+                                <th class="py-3 px-3 text-right">Đơn Giá Chuẩn (VNĐ)</th>
+                                <th class="py-3 px-3 text-center">Trạng Thái </th>
+                            </tr>
+                        </thead>
+                        <tbody id="priceTableBody" class="divide-y divide-slate-100 text-xs md:text-sm font-semibold text-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: ĐỐI SOÁT VI CHẤT -->
+        <div id="tab-nutrition-check" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-3xl border-2 border-slate-100 shadow-sm space-y-6">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">Bảng Kiểm Tra Dinh Dưỡng</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 bg-orange-50 rounded-2xl border border-orange-200">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Protein (Đạm - 15%)</p>
+                        <h4 class="text-xl font-bold text-orange-600 mt-1">48.75 g</h4>
+                    </div>
+                    <div class="p-4 bg-amber-50 rounded-2xl border border-amber-200">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Lipid (Chất béo - 30%)</p>
+                        <h4 class="text-xl font-bold text-amber-600 mt-1">43.33 g</h4>
+                    </div>
+                    <div class="p-4 bg-sky-50 rounded-2xl border border-sky-200">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Glucid (Đường bột - 55%)</p>
+                        <h4 class="text-xl font-bold text-sky-600 mt-1">178.75 g</h4>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-400 uppercase bg-slate-50">
+                                <th class="py-3 px-3">Nhóm Vi Chất</th>
+                                <th class="py-3 px-3">Tên Vi Chất</th>
+                                <th class="py-3 px-3 text-right">Khuyến Nghị (1300 Kcal)</th>
+                                <th class="py-3 px-3 text-right">Đạt Được Từ Thực Đơn</th>
+                                <th class="py-3 px-3 text-center">Đánh Giá Chuẩn</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nutritionDetailBody" class="divide-y divide-slate-100 text-xs font-semibold text-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: THƯ VIỆN MÓN ĂN -->
+        <div id="tab-inventory" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-3xl border-2 border-slate-100 shadow-sm">
+                <h3 class="text-lg font-bold text-slate-800 mb-4">Danh Mục Thư Viện Món Ăn</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-400 uppercase bg-slate-50">
+                                <th class="py-3 px-3">Món Ăn</th>
+                                <th class="py-3 px-3">Bữa</th>
+                                <th class="py-3 px-3">Nguyên Liệu Tạo Thành</th>
+                                <th class="py-3 px-3 text-right">Đơn Giá</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-xs font-semibold text-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+const ingredientsMasterPrice = {
+    'Bánh phở tươi': { unit: 'kg', price: 20000 },
+    'Thịt gà xé': { unit: 'kg', price: 85000 },
+    'Hành ngò / Gia vị': { unit: 'kg', price: 30000 },
+    'Bún tươi': { unit: 'kg', price: 18000 },
+    'Thịt bò nạc': { unit: 'kg', price: 240000 },
+    'Huyết heo': { unit: 'kg', price: 25000 },
+    'Gạo tẻ thơm': { unit: 'kg', price: 20000 },
+    'Tôm tươi bóc vỏ': { unit: 'kg', price: 180000 },
+    'Bí đỏ': { unit: 'kg', price: 15000 },
+    'Nui ống': { unit: 'kg', price: 30000 },
+    'Thịt heo băm': { unit: 'kg', price: 110000 },
+    'Cà chua': { unit: 'kg', price: 25000 },
+    'Bánh mì mềm': { unit: 'kg', price: 35000 },
+    'Thịt bò': { unit: 'kg', price: 240000 },
+    'Khoai tây, cà rốt': { unit: 'kg', price: 20000 },
+    'Gạo tẻ': { unit: 'kg', price: 20000 },
+    'Sườn heo băm nhỏ': { unit: 'kg', price: 90000 },
+    'Hạt sen tươi': { unit: 'kg', price: 120000 },
+    'Mì Chũ / Mì gạo': { unit: 'kg', price: 25000 },
+    'Trứng gà': { unit: 'kg', price: 35000 },
+    'Bánh canh bột gạo': { unit: 'kg', price: 25000 },
+    'Cá lóc phi lê': { unit: 'kg', price: 120000 },
+    'Thịt cua bóc sẵn': { unit: 'kg', price: 250000 },
+    'Trứng cút': { unit: 'kg', price: 50000 },
+    'Bột năng, ngô ngọt': { unit: 'kg', price: 20000 },
+    'Miến dong sạch': { unit: 'kg', price: 45000 },
+    'Nấm hương': { unit: 'kg', price: 200000 },
+    'Thịt heo nạc': { unit: 'kg', price: 110000 },
+    'Thịt gà phi lê': { unit: 'kg', price: 85000 },
+    'Nấm rơm': { unit: 'kg', price: 60000 },
+    'Thịt heo băm làm viên': { unit: 'kg', price: 110000 },
+    'Đậu hũ trắng': { unit: 'kg', price: 15000 },
+    'Đậu cô ve, cà rốt': { unit: 'kg', price: 20000 },
+    'Chả cá thu quết': { unit: 'kg', price: 140000 },
+    'Đùi gà phi lê': { unit: 'kg', price: 85000 },
+    'Rau ngót': { unit: 'kg', price: 25000 },
+    'Dứa, cà chua, giá đỗ': { unit: 'kg', price: 20000 },
+    'Sườn heo non': { unit: 'kg', price: 90000 },
+    'Ngô ngọt tách hạt': { unit: 'kg', price: 30000 },
+    'Cải ngọt': { unit: 'kg', price: 20000 },
+    'Khoai mỡ nạo': { unit: 'kg', price: 35000 },
+    'Bầu băm/thái sợi': { unit: 'kg', price: 15000 },
+    'Rong biển khô': { unit: 'kg', price: 300000 },
+    'Đậu hũ non': { unit: 'kg', price: 20000 },
+    'Thịt cua đồng xay': { unit: 'kg', price: 70000 },
+    'Rau mồng tơi': { unit: 'kg', price: 20000 },
+    'Sữa tươi ': { unit: 'lít', price: 25000 },
+    'Sữa chua': { unit: 'kg', price: 35000 },
+    'Chuối tiêu': { unit: 'kg', price: 20000 },
+    'Sữa tươi, đường': { unit: 'kg', price: 25000 },
+    'Hạt sen': { unit: 'kg', price: 120000 },
+    'Long nhãn, đường phèn': { unit: 'kg', price: 100000 },
+    'Bánh bao nhân': { unit: 'kg', price: 40000 },
+    'Táo Mỹ / Dưa hấu': { unit: 'kg', price: 40000 },
+    'Đỗ đen': { unit: 'kg', price: 35000 },
+    'Nước cốt dừa, đường': { unit: 'kg', price: 40000 },
+    'Ngô ngọt': { unit: 'kg', price: 30000 },
+    'Bột trà xanh matcha': { unit: 'kg', price: 300000 },
+    'Trứng, sữa': { unit: 'kg', price: 30000 },
+    'Thanh long, xoài cắt hạt lựu': { unit: 'kg', price: 30000 }
+};
+const dishDatabase = {
+    breakfast: [
+        { 
+            id: 'b1', name: 'Phở gà xé phay truyền thống', cost: 7000,
+            ingredients: [
+                { name: 'Bánh phở tươi', amount: 100, unit: 'g' },
+                { name: 'Thịt gà xé', amount: 35, unit: 'g' },
+                { name: 'Hành ngò / Gia vị', amount: 10, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'b2', name: 'Bún bò Huế mầm non', cost: 7500,
+            ingredients: [
+                { name: 'Bún tươi', amount: 100, unit: 'g' },
+                { name: 'Thịt bò nạc', amount: 30, unit: 'g' },
+                { name: 'Huyết heo', amount: 20, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'b3', name: 'Cháo tôm bí đỏ dinh dưỡng', cost: 6000,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 40, unit: 'g' },
+                { name: 'Tôm tươi bóc vỏ', amount: 30, unit: 'g' },
+                { name: 'Bí đỏ', amount: 40, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'b4', name: 'Nui xào thịt băm sốt cà chua', cost: 6500,
+            ingredients: [
+                { name: 'Nui ống', amount: 80, unit: 'g' },
+                { name: 'Thịt heo băm', amount: 35, unit: 'g' },
+                { name: 'Cà chua', amount: 30, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'b5', name: 'Bánh mì mềm sốt bò hầm củ quả', cost: 7500,
+            ingredients: [
+                { name: 'Bánh mì mềm', amount: 50, unit: 'g' },
+                { name: 'Thịt bò', amount: 30, unit: 'g' },
+                { name: 'Khoai tây, cà rốt', amount: 40, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'b6', name: 'Cháo sườn heo hạt sen', cost: 6500,
+            ingredients: [
+                { name: 'Gạo tẻ', amount: 40, unit: 'g' },
+                { name: 'Sườn heo băm nhỏ', amount: 35, unit: 'g' },
+                { name: 'Hạt sen tươi', amount: 20, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'b7', name: 'Mì tôm trứng thịt bằm ', cost: 5500,
+            ingredients: [
+                { name: 'Mì Chũ / Mì gạo', amount: 60, unit: 'g' },
+                { name: 'Trứng gà', amount: 30, unit: 'g' },
+                { name: 'Thịt heo băm', amount: 20, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'b8', name: 'Bánh canh cá lóc lọc xương', cost: 7000,
+            ingredients: [
+                { name: 'Bánh canh bột gạo', amount: 90, unit: 'g' },
+                { name: 'Cá lóc phi lê', amount: 40, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'b9', name: 'Súp cua trứng cút nấm tuyết', cost: 6500,
+            ingredients: [
+                { name: 'Thịt cua bóc sẵn', amount: 25, unit: 'g' },
+                { name: 'Trứng cút', amount: 30, unit: 'g' },
+                { name: 'Bột năng, ngô ngọt', amount: 30, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'b10', name: 'Miến dong nấu thịt gà nấm hương', cost: 6800,
+            ingredients: [
+                { name: 'Miến dong sạch', amount: 60, unit: 'g' },
+                { name: 'Thịt gà xé', amount: 35, unit: 'g' },
+                { name: 'Nấm hương', amount: 10, unit: 'g' }
+            ]
+        }
+    ],
+    lunchMain: [
+        { 
+            id: 'lm1', name: 'Cơm mềm + Thịt heo kho trứng cút', cost: 9000,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Thịt heo nạc', amount: 45, unit: 'g' },
+                { name: 'Trứng cút', amount: 25, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'lm2', name: 'Cơm mềm + Cá lóc sốt cà chua', cost: 9500,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Cá lóc phi lê', amount: 50, unit: 'g' },
+                { name: 'Cà chua chín', amount: 30, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'lm3', name: 'Cơm mềm + Gà sốt nấm rơm', cost: 8500,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Thịt gà phi lê', amount: 45, unit: 'g' },
+                { name: 'Nấm rơm', amount: 30, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'lm4', name: 'Cơm mềm + Thịt viên sốt cà chua', cost: 8000,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Thịt heo băm làm viên', amount: 50, unit: 'g' },
+                { name: 'Cà chua', amount: 30, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'lm5', name: 'Cơm mềm + Tôm rim thịt nạc', cost: 10000,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Tôm bóc vỏ', amount: 35, unit: 'g' },
+                { name: 'Thịt nạc heo', amount: 20, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'lm6', name: 'Cơm mềm + Đậu hũ dồn thịt sốt cà', cost: 8200,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Đậu hũ trắng', amount: 60, unit: 'g' },
+                { name: 'Thịt heo băm', amount: 30, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'lm7', name: 'Cơm mềm + Bò xào rau củ ', cost: 9800,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Thịt bò nạc', amount: 45, unit: 'g' },
+                { name: 'Đậu cô ve, cà rốt', amount: 40, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'lm8', name: 'Cơm mềm + Chả cá thu chiên sốt cà', cost: 9000,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Chả cá thu quết', amount: 50, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'lm9', name: 'Cơm mềm + Gà rán kiểu mầm non', cost: 8800,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Đùi gà phi lê', amount: 50, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'lm10', name: 'Cơm mềm + Trứng ốp la cuộn thịt băm', cost: 8000,
+            ingredients: [
+                { name: 'Gạo tẻ thơm', amount: 80, unit: 'g' },
+                { name: 'Trứng gà', amount: 40, unit: 'g' },
+                { name: 'Thịt băm', amount: 25, unit: 'g' }
+            ]
+        }
+    ],
+    lunchSoup: [
+        { 
+            id: 'ls1', name: 'Canh bí đỏ nấu thịt băm', cost: 3500,
+            ingredients: [
+                { name: 'Bí đỏ', amount: 50, unit: 'g' },
+                { name: 'Thịt heo băm', amount: 15, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'ls2', name: 'Canh rau ngót nấu tôm', cost: 4000,
+            ingredients: [
+                { name: 'Rau ngót', amount: 40, unit: 'g' },
+                { name: 'Tôm băm', amount: 15, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'ls3', name: 'Canh chua cá lóc', cost: 4200,
+            ingredients: [
+                { name: 'Cá lóc phi lê', amount: 30, unit: 'g' },
+                { name: 'Dứa, cà chua, giá đỗ', amount: 35, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'ls4', name: 'Canh sườn heo hầm củ quả', cost: 4800,
+            ingredients: [
+                { name: 'Sườn heo non', amount: 40, unit: 'g' },
+                { name: 'Khoai tây, cà rốt', amount: 35, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'ls5', name: 'Canh ngô ngọt nấu thịt nạc', cost: 3600,
+            ingredients: [
+                { name: 'Ngô ngọt tách hạt', amount: 35, unit: 'g' },
+                { name: 'Thịt nạc băm', amount: 15, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'ls6', name: 'Canh cải ngọt nấu thịt băm', cost: 3400,
+            ingredients: [
+                { name: 'Cải ngọt', amount: 45, unit: 'g' },
+                { name: 'Thịt băm', amount: 15, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'ls7', name: 'Canh khoai mỡ tôm băm', cost: 4000,
+            ingredients: [
+                { name: 'Khoai mỡ nạo', amount: 45, unit: 'g' },
+                { name: 'Tôm tươi băm', amount: 15, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'ls8', name: 'Canh bầu nấu tôm tươi', cost: 3800,
+            ingredients: [
+                { name: 'Bầu băm/thái sợi', amount: 50, unit: 'g' },
+                { name: 'Tôm tươi băm', amount: 15, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'ls9', name: 'Canh rong biển đậu hũ non', cost: 4500,
+            ingredients: [
+                { name: 'Rong biển khô', amount: 5, unit: 'g' },
+                { name: 'Đậu hũ non', amount: 50, unit: 'g' },
+                { name: 'Thịt băm', amount: 15, unit: 'g' }
+            ]
+        },
+        { 
+            id: 'ls10', name: 'Canh mồng tơi nấu cua đồng', cost: 4200,
+            ingredients: [
+                { name: 'Thịt cua đồng xay', amount: 40, unit: 'g' },
+                { name: 'Rau mồng tơi', amount: 40, unit: 'g' }
+            ]
+        }
+    ],
+    snack: [
+        { 
+            id: 's1', name: 'Sữa tươi (180ml)', cost: 4500,
+            ingredients: [
+                { name: 'Sữa tươi ', amount: 180, unit: 'ml' }
+            ]
+        },
+        { 
+            id: 's2', name: 'Sữa chua lên men + Chuối chín', cost: 5000,
+            ingredients: [
+                { name: 'Sữa chua', amount: 100, unit: 'g' },
+                { name: 'Chuối tiêu', amount: 60, unit: 'g' }
+            ]
+        },
+        { 
+            id: 's3', name: 'Bánh flan caramen mầm non', cost: 4200,
+            ingredients: [
+                { name: 'Trứng gà', amount: 40, unit: 'g' },
+                { name: 'Sữa tươi, đường', amount: 50, unit: 'g' }
+            ]
+        },
+        { 
+            id: 's4', name: 'Chè hạt sen bọc long nhãn thanh mát', cost: 4800,
+            ingredients: [
+                { name: 'Hạt sen', amount: 30, unit: 'g' },
+                { name: 'Long nhãn, đường phèn', amount: 30, unit: 'g' }
+            ]
+        },
+        { 
+            id: 's5', name: 'Bánh bao nhân đậu xanh + Trái cây', cost: 5000,
+            ingredients: [
+                { name: 'Bánh bao nhân', amount: 60, unit: 'g' },
+                { name: 'Táo Mỹ / Dưa hấu', amount: 50, unit: 'g' }
+            ]
+        },
+        { 
+            id: 's6', name: 'Chè đỗ đen cốt dừa', cost: 4000,
+            ingredients: [
+                { name: 'Đỗ đen', amount: 40, unit: 'g' },
+                { name: 'Nước cốt dừa, đường', amount: 30, unit: 'g' }
+            ]
+        },
+        { 
+            id: 's7', name: 'Bánh flan bí đỏ', cost: 4500,
+            ingredients: [
+                { name: 'Bí đỏ', amount: 40, unit: 'g' },
+                { name: 'Trứng gà, sữa tươi', amount: 40, unit: 'g' }
+            ]
+        },
+        { 
+            id: 's8', name: 'Sữa hạt sen bắp ngọt', cost: 4600,
+            ingredients: [
+                { name: 'Hạt sen', amount: 25, unit: 'g' },
+                { name: 'Ngô ngọt', amount: 30, unit: 'g' }
+            ]
+        },
+        { 
+            id: 's9', name: 'Bánh flan trà xanh nhẹ', cost: 4300,
+            ingredients: [
+                { name: 'Bột trà xanh matcha', amount: 5, unit: 'g' },
+                { name: 'Trứng, sữa', amount: 60, unit: 'g' }
+            ]
+        },
+        { 
+            id: 's10', name: 'Sữa chua dầm trái cây tươi', cost: 5500,
+            ingredients: [
+                { name: 'Sữa chua', amount: 100, unit: 'g' },
+                { name: 'Thanh long, xoài cắt hạt lựu', amount: 50, unit: 'g' }
+            ]
+        }
+    ]
+};
+
+const microNutrientsStandard = [
+    { group: 'Vitamin', name: 'Vitamin A', target: '400 mcg', current: '420 mcg', status: 'Đạt chuẩn' },
+    { group: 'Vitamin', name: 'Vitamin C', target: '30 mg', current: '32 mg', status: 'Đạt chuẩn' },
+    { group: 'Vitamin', name: 'Vitamin D', target: '5 mcg', current: '5.1 mcg', status: 'Đạt chuẩn' },
+    { group: 'Vitamin', name: 'Vitamin B1', target: '0.6 mg', current: '0.65 mg', status: 'Đạt chuẩn' },
+    { group: 'Vitamin', name: 'Vitamin B2', target: '0.6 mg', current: '0.62 mg', status: 'Đạt chuẩn' },
+    { group: 'Vitamin', name: 'Vitamin B6', target: '0.6 mg', current: '0.68 mg', status: 'Đạt chuẩn' },
+    { group: 'Vitamin', name: 'Vitamin B9 (Folate)', target: '160 mcg', current: '165 mcg', status: 'Đạt chuẩn' },
+    { group: 'Vitamin', name: 'Vitamin B12', target: '1.2 mcg', current: '1.3 mcg', status: 'Đạt chuẩn' },
+    { group: 'Khoáng chất', name: 'Kẽm (Zn)', target: '5.0 mg', current: '5.4 mg', status: 'Đạt chuẩn' },
+    { group: 'Khoáng chất', name: 'Sắt (Fe)', target: '7.0 mg', current: '7.3 mg', status: 'Đạt chuẩn' },
+    { group: 'Khoáng chất', name: 'Magie (Mg)', target: '100 mg', current: '105 mg', status: 'Đạt chuẩn' }
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide) lucide.createIcons();
+    populateSelects();
+    bindEvents();
+    calculateKitchenIngredients();
+    renderNutritionDetails();
+    renderInventoryTable();
+    renderPriceTable();
+});
+
+function populateSelects() {
+    const fill = (id, items) => {
+        document.getElementById(id).innerHTML = items.map(item => `<option value="${item.id}">${item.name}</option>`).join('');
+    };
+    fill('selectBreakfast', dishDatabase.breakfast);
+    fill('selectLunchMain', dishDatabase.lunchMain);
+    fill('selectLunchSoup', dishDatabase.lunchSoup);
+    fill('selectSnack', dishDatabase.snack);
+}
+
+function bindEvents() {
+    document.getElementById('btn-daily-planner').addEventListener('click', () => switchTab('daily-planner'));
+    document.getElementById('btn-ingredient-prices').addEventListener('click', () => switchTab('ingredient-prices'));
+    document.getElementById('btn-nutrition-check').addEventListener('click', () => switchTab('nutrition-check'));
+    document.getElementById('btn-inventory').addEventListener('click', () => switchTab('inventory'));
+
+    document.getElementById('calculateDailyBtn').addEventListener('click', calculateKitchenIngredients);
+    document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+
+    document.getElementById('dailyDaySelect').addEventListener('change', calculateKitchenIngredients);
+    document.getElementById('selectBreakfast').addEventListener('change', calculateKitchenIngredients);
+    document.getElementById('selectLunchMain').addEventListener('change', calculateKitchenIngredients);
+    document.getElementById('selectLunchSoup').addEventListener('change', calculateKitchenIngredients);
+    document.getElementById('selectSnack').addEventListener('change', calculateKitchenIngredients);
+
+    document.getElementById('priceSearchInput').addEventListener('keyup', (e) => {
+        const keyword = e.target.value.toLowerCase();
+        renderPriceTable(keyword);
+    });
+}
+
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+    document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+    document.getElementById(`btn-${tabId}`).classList.add('active');
+}
+
+// --- TÍNH TOÁN DỰ TRÙ VÀ KẾT NỐI ĐƠN GIÁ MASTER ---
+function calculateKitchenIngredients() {
+    const dayName = document.getElementById('dailyDaySelect').value;
+    const kidsCount = parseInt(document.getElementById('dailyKidsCount').value) || 0;
+
+    const bObj = dishDatabase.breakfast.find(i => i.id === document.getElementById('selectBreakfast').value);
+    const lmObj = dishDatabase.lunchMain.find(i => i.id === document.getElementById('selectLunchMain').value);
+    const lsObj = dishDatabase.lunchSoup.find(i => i.id === document.getElementById('selectLunchSoup').value);
+    const sObj = dishDatabase.snack.find(i => i.id === document.getElementById('selectSnack').value);
+
+    document.getElementById('printDayName').innerText = dayName;
+    document.getElementById('printKidsCount').innerText = kidsCount;
+    document.getElementById('summaryBreakfast').innerText = bObj.name;
+    document.getElementById('summaryLunch').innerText = `${lmObj.name} + ${lsObj.name}`;
+    document.getElementById('summarySnack').innerText = sObj.name;
+
+    const aggregated = {};
+    const selectedDishes = [bObj, lmObj, lsObj, sObj];
+
+    selectedDishes.forEach(dish => {
+        dish.ingredients.forEach(ing => {
+            const masterInfo = ingredientsMasterPrice[ing.name] || { unit: ing.unit || 'kg', price: 20000 };
+            if (!aggregated[ing.name]) {
+                aggregated[ing.name] = {
+                    name: ing.name,
+                    amountPerKid: 0,
+                    amountUnit: ing.unit || 'g',
+                    unit: masterInfo.unit,
+                    pricePerUnit: masterInfo.price
+                };
+            }
+            aggregated[ing.name].amountPerKid += ing.amount;
+        });
+    });
+
+    const tbody = document.getElementById('kitchenIngredientsBody');
+    tbody.innerHTML = '';
+    let totalMoney = 0;
+    let stt = 1;
+
+    Object.values(aggregated).forEach(ing => {
+        const totalAmountKg = ((ing.amountPerKid * kidsCount) / 1000).toFixed(2);
+        const costMoney = Math.round(totalAmountKg * ing.pricePerUnit);
+        totalMoney += costMoney;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+            <td class="py-2.5 px-3 border border-slate-200 text-center font-bold">${stt++}</td>
+            <td class="py-2.5 px-3 border border-slate-200 font-bold text-slate-800">${ing.name}</td>
+            <td class="py-2.5 px-3 border border-slate-200 text-right font-semibold text-slate-600">${ing.amountPerKid} ${ing.amountUnit}</td>
+            <td class="py-2.5 px-3 border border-slate-200 text-right font-bold text-orange-600">${totalAmountKg} ${ing.unit}</td>
+            <td class="py-2.5 px-3 border border-slate-200 text-right text-slate-500">${ing.pricePerUnit.toLocaleString()} đ</td>
+            <td class="py-2.5 px-3 border border-slate-200 text-right font-bold text-emerald-600">${costMoney.toLocaleString()} đ</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById('kitchenTotalCost').innerText = `${totalMoney.toLocaleString()} đ`;
+}
+
+// Hiển thị bảng Quản lý Đơn Giá Thực Phẩm
+function renderPriceTable(filterKeyword = '') {
+    const tbody = document.getElementById('priceTableBody');
+    const entries = Object.entries(ingredientsMasterPrice);
+    
+    const filtered = entries.filter(([name]) => name.toLowerCase().includes(filterKeyword));
+
+    tbody.innerHTML = filtered.map(([name, info]) => `
+        <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3 font-bold text-slate-800">${name}</td>
+            <td class="py-3 px-3 text-slate-600 font-semibold">${info.unit}</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-600">${info.price.toLocaleString()} đ</td>
+            <td class="py-3 px-3 text-center">
+                <span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full font-bold text-[10px]">Đang áp dụng</span>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderNutritionDetails() {
+    const tbody = document.getElementById('nutritionDetailBody');
+    tbody.innerHTML = microNutrientsStandard.map(n => `
+        <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-bold text-slate-500">${n.group}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-800">${n.name}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-600">${n.target}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-emerald-600">${n.current}</td>
+            <td class="py-2.5 px-3 text-center">
+                <span class="bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold text-[10px]">✓ ${n.status}</span>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderInventoryTable() {
+    const tbody = document.getElementById('inventoryTableBody');
+    const allDishes = [
+        ...dishDatabase.breakfast.map(d => ({ ...d, meal: 'Bữa Sáng' })),
+        ...dishDatabase.lunchMain.map(d => ({ ...d, meal: 'Bữa Trưa' })),
+        ...dishDatabase.lunchSoup.map(d => ({ ...d, meal: 'Bữa Trưa' })),
+        ...dishDatabase.snack.map(d => ({ ...d, meal: 'Bữa Chiều' }))
+    ];
+
+    tbody.innerHTML = allDishes.map(d => `
+        <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-bold text-slate-800">${d.name}</td>
+            <td class="py-2.5 px-3 font-bold text-orange-600">${d.meal}</td>
+            <td class="py-2.5 px-3 text-slate-600">${d.ingredients.map(i => `${i.name} (${i.amount}${i.unit})`).join(', ')}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-emerald-600">${d.cost.toLocaleString()} đ</td>
+        </tr>
+    `).join('');
+}
+    </script>
+</body>
+</html>
